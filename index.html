@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mi Negocio" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link id="pwa-icon-link" rel="icon" href="" />
   <title>Gestión y Cálculos - Mi Negocio</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -50,9 +56,57 @@
       </div>
 
       <!-- Indicador de guardado automático -->
-      <div class="flex items-center gap-2 self-start sm:self-auto bg-slate-800/90 px-3 py-1.5 rounded-full border border-slate-700">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="text-xs text-slate-300 font-medium">Guardado automático activo</span>
+      <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+        <button
+          id="install-android-btn"
+          type="button"
+          onclick="handleAndroidInstallClick()"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 18h16" />
+          </svg>
+          <span id="install-android-btn-text">Instalar en Android</span>
+        </button>
+
+        <div class="flex items-center gap-2 bg-slate-800/90 px-3 py-1.5 rounded-full border border-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-xs text-slate-300 font-medium">Guardado automático activo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner / Guía paso a paso para instalar en Chrome Android -->
+    <div id="android-install-guide" class="hidden max-w-5xl mx-auto px-4 pb-3">
+      <div class="bg-slate-800 border border-sky-500/40 rounded-2xl p-4 text-slate-200 shadow-lg">
+        <div class="flex items-start justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 text-[11px] font-bold uppercase rounded-md bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                Android • Chrome
+              </span>
+              <h2 id="install-guide-title" class="text-sm font-bold text-white">Cómo instalar la app en tu Android</h2>
+            </div>
+            <p id="install-guide-description" class="text-xs text-slate-300 leading-relaxed">
+              Seguí estos pasos en <strong>Google Chrome</strong> para descargar y fijar la aplicación en tu pantalla de inicio como una app independiente:
+            </p>
+            <ol id="install-guide-steps" class="text-xs text-slate-300 space-y-1 list-decimal list-inside pt-1">
+              <li>Abrí esta página en <strong>Chrome</strong> para Android (si estás dentro de una vista previa embebida, abrí el enlace en una pestaña nueva del navegador).</li>
+              <li>Tocá el menú de los <strong>tres puntos (⋮)</strong> en la esquina superior derecha.</li>
+              <li>Seleccioná <strong>«Instalar aplicación»</strong> o <strong>«Agregar a pantalla principal»</strong> y confirmá tocando <strong>Instalar</strong>.</li>
+            </ol>
+          </div>
+          <button
+            type="button"
+            onclick="toggleAndroidInstallGuide(false)"
+            aria-label="Cerrar guía de instalación"
+            class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700 transition shrink-0"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1060,7 +1114,268 @@
     // =========================================================================
     // INICIALIZACIÓN
     // =========================================================================
+    // PWA MANIFEST DINÁMICO, ICONO Y SERVICE WORKER PARA ANDROID
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function generateAppIconDataUrl(size = 512) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
+
+        const radius = size * 0.22;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.roundRect(0, 0, size, size, radius);
+        ctx.fill();
+
+        // Borde sutil esmeralda
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = size * 0.03;
+        ctx.beginPath();
+        ctx.roundRect(size * 0.04, size * 0.04, size * 0.92, size * 0.92, radius * 0.85);
+        ctx.stroke();
+
+        // Símbolo de calculadora / litro estilizado en el centro
+        ctx.fillStyle = '#10b981';
+        ctx.font = `800 ${Math.round(size * 0.28)}px Inter, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('$', size * 0.5, size * 0.44);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = `700 ${Math.round(size * 0.14)}px Inter, sans-serif`;
+        ctx.fillText('CC / L', size * 0.5, size * 0.72);
+
+        return canvas.toDataURL('image/png');
+      } catch (err) {
+        console.warn('No se pudo generar el ícono dinámicamente:', err);
+        return '';
+      }
+    }
+
+    function setupDynamicManifestAndIcon() {
+      const icon192 = generateAppIconDataUrl(192);
+      const icon512 = generateAppIconDataUrl(512);
+
+      if (icon192) {
+        const iconLink = document.getElementById('pwa-icon-link');
+        if (iconLink) {
+          iconLink.href = icon192;
+        }
+      }
+
+      const icons = [];
+      if (icon192) {
+        icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' });
+      }
+      if (icon512) {
+        icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
+      }
+
+      const manifestObj = {
+        name: 'Gestión y Cálculos - Mi Negocio',
+        short_name: 'Mi Negocio',
+        description: 'Calculadora de productos, totales y venta por litro a cc para uso personal.',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait-primary',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
+        lang: 'es',
+        icons,
+      };
+
+      try {
+        const manifestJson = JSON.stringify(manifestObj);
+        const manifestLink = document.getElementById('pwa-manifest-link');
+        if (manifestLink) {
+          if (window.Blob && URL && URL.createObjectURL) {
+            const blob = new Blob([manifestJson], { type: 'application/manifest+json' });
+            manifestLink.href = URL.createObjectURL(blob);
+          } else {
+            manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(manifestJson);
+          }
+        }
+      } catch (err) {
+        console.warn('Error al configurar el Web App Manifest:', err);
+      }
+    }
+
+    function registerServiceWorkerSafely() {
+      if (!('serviceWorker' in navigator)) {
+        return;
+      }
+
+      const isLocalhost =
+        location.hostname === 'localhost' ||
+        location.hostname === '127.0.0.1' ||
+        location.hostname === '[::1]';
+      const isSecureContext = location.protocol === 'https:' || isLocalhost;
+
+      if (!isSecureContext) {
+        console.info('Service Worker omitido: requiere contexto seguro (HTTPS o localhost).');
+        return;
+      }
+
+      // Service Worker inline mediante Blob con respaldo ante restricciones de sandbox/origen
+      const swCode = `
+        const CACHE_NAME = 'mi-negocio-pwa-v1';
+        self.addEventListener('install', (event) => {
+          self.skipWaiting();
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => {
+              return cache.addAll([self.registration.scope]).catch(() => {});
+            })
+          );
+        });
+
+        self.addEventListener('activate', (event) => {
+          event.waitUntil(
+            caches.keys().then((keys) =>
+              Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+            ).then(() => self.clients.claim())
+          );
+        });
+
+        self.addEventListener('fetch', (event) => {
+          if (event.request.method !== 'GET') return;
+          event.respondWith(
+            caches.match(event.request).then((cachedResponse) => {
+              if (cachedResponse) return cachedResponse;
+              return fetch(event.request)
+                .then((networkResponse) => {
+                  if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+                    const clone = networkResponse.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+                  }
+                  return networkResponse;
+                })
+                .catch(() => caches.match(self.registration.scope));
+            })
+          );
+        });
+      `;
+
+      try {
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker
+          .register(swUrl)
+          .then(() => {
+            console.info('Service Worker registrado correctamente.');
+          })
+          .catch((err) => {
+            console.info('Service Worker no disponible en este entorno (respaldo activo):', err.message || err);
+          });
+      } catch (err) {
+        console.info('Respaldo PWA activo sin Service Worker:', err.message || err);
+      }
+    }
+
+    function isRunningStandalone() {
+      return (
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function updateInstallButtonState() {
+      const btn = document.getElementById('install-android-btn');
+      const btnText = document.getElementById('install-android-btn-text');
+      if (!btn || !btnText) return;
+
+      if (isRunningStandalone()) {
+        btnText.textContent = 'App instalada';
+        btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400', 'text-slate-950');
+        btn.classList.add('bg-emerald-900/60', 'text-emerald-300', 'border', 'border-emerald-500/40');
+      } else if (deferredInstallPrompt) {
+        btnText.textContent = 'Instalar app ahora';
+      } else {
+        btnText.textContent = 'Instalar en Android';
+      }
+    }
+
+    function toggleAndroidInstallGuide(forceState) {
+      const guide = document.getElementById('android-install-guide');
+      if (!guide) return;
+
+      const isEmbeddedIframe = window.self !== window.top;
+      const titleEl = document.getElementById('install-guide-title');
+      const descEl = document.getElementById('install-guide-description');
+      const stepsEl = document.getElementById('install-guide-steps');
+
+      if (isEmbeddedIframe && titleEl && descEl && stepsEl) {
+        titleEl.textContent = 'Cómo instalar en Android desde el navegador';
+        descEl.innerHTML =
+          'Estás viendo la app dentro de un marco de vista previa. Para instalarla como app nativa en <strong>Android</strong>:';
+        stepsEl.innerHTML = `
+          <li>Abrí esta vista previa en una <strong>pestaña nueva del navegador</strong> (o exportá/alojá el archivo HTML en HTTPS).</li>
+          <li>En <strong>Chrome para Android</strong>, tocá el menú de <strong>tres puntos (⋮)</strong> arriba a la derecha.</li>
+          <li>Elegí <strong>«Instalar aplicación»</strong> o <strong>«Agregar a pantalla principal»</strong>.</li>
+        `;
+      }
+
+      const shouldShow = typeof forceState === 'boolean' ? forceState : guide.classList.contains('hidden');
+      if (shouldShow) {
+        guide.classList.remove('hidden');
+      } else {
+        guide.classList.add('hidden');
+      }
+    }
+
+    async function handleAndroidInstallClick() {
+      if (isRunningStandalone()) {
+        showToast('Ya estás usando la aplicación instalada en tu dispositivo');
+        return;
+      }
+
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          updateInstallButtonState();
+          if (choice && choice.outcome === 'accepted') {
+            showToast('¡Aplicación instalada en tu Android!');
+            toggleAndroidInstallGuide(false);
+          } else {
+            toggleAndroidInstallGuide(true);
+          }
+          return;
+        } catch (err) {
+          console.warn('No se pudo disparar el prompt nativo:', err);
+        }
+      }
+
+      toggleAndroidInstallGuide(true);
+      showToast('Revisá los pasos para instalar en Chrome Android');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtonState();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      updateInstallButtonState();
+      toggleAndroidInstallGuide(false);
+      showToast('App instalada en pantalla principal');
+    });
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
+      setupDynamicManifestAndIcon();
+      registerServiceWorkerSafely();
+      updateInstallButtonState();
       loadFromStorage();
       renderProducts();
       calculateCC();

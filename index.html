@@ -111,7 +111,6 @@
         id="mobile-header-menu"
         class="hidden md:hidden mt-3 pt-3 border-t border-slate-800 space-y-2.5 bg-slate-900/95 rounded-2xl"
       >
-        <!-- Estado de guardado automático -->
         <div class="flex items-center justify-between bg-slate-800/90 px-3.5 py-2.5 rounded-xl border border-slate-700">
           <div class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
@@ -120,7 +119,6 @@
           <span class="text-[11px] text-emerald-400 font-semibold">Local</span>
         </div>
 
-        <!-- Botones de instalación agrupados en móvil -->
         <div class="grid grid-cols-1 gap-2">
           <button
             id="mobile-install-android-btn"
@@ -341,7 +339,7 @@
           </div>
         </div>
 
-        <!-- Barra de confirmación inline para vaciar lista (sin usar alert/confirm) -->
+        <!-- Barra de confirmación inline para vaciar lista -->
         <div id="clear-confirm-bar" class="hidden mt-4 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-rose-50/80 p-3.5 rounded-xl border border-rose-200">
           <p class="text-sm text-rose-800 font-medium">¿Seguro que querés borrar todos los productos de la lista?</p>
           <div class="flex items-center gap-2">
@@ -373,7 +371,6 @@
         </div>
 
         <form id="product-form" onsubmit="handleProductSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-end">
-          <!-- Nombre -->
           <div class="sm:col-span-5">
             <label for="prod-name" class="block text-xs font-semibold text-slate-600 mb-1.5">Nombre del producto</label>
             <input
@@ -385,7 +382,6 @@
             />
           </div>
 
-          <!-- Cantidad -->
           <div class="sm:col-span-3">
             <label for="prod-qty" class="block text-xs font-semibold text-slate-600 mb-1.5">Cantidad</label>
             <input
@@ -399,7 +395,6 @@
             />
           </div>
 
-          <!-- Precio Unitario -->
           <div class="sm:col-span-2">
             <label for="prod-price" class="block text-xs font-semibold text-slate-600 mb-1.5">Precio unitario ($)</label>
             <input
@@ -413,7 +408,6 @@
             />
           </div>
 
-          <!-- Botón Submit -->
           <div class="sm:col-span-2">
             <button
               id="submit-btn"
@@ -428,7 +422,6 @@
           </div>
         </form>
 
-        <!-- Vista previa rápida del subtotal mientras escribe -->
         <div id="live-form-preview" class="hidden mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
           <span>Subtotal estimado de esta carga:</span>
           <span id="live-form-subtotal" class="font-bold text-emerald-700 text-sm">$ 0,00</span>
@@ -453,7 +446,6 @@
           </div>
         </div>
 
-        <!-- Estado vacío -->
         <div id="empty-state" class="p-10 text-center">
           <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -466,9 +458,7 @@
           </p>
         </div>
 
-        <!-- Tabla responsiva (Escritorio) y Tarjetas (Móvil) -->
         <div id="products-container" class="hidden">
-          <!-- Vista Tabla para pantallas medianas/grandes -->
           <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -480,16 +470,11 @@
                   <th class="py-3 px-5 text-center w-28">Acciones</th>
                 </tr>
               </thead>
-              <tbody id="products-table-body" class="divide-y divide-slate-100 text-sm">
-                <!-- Filas inyectadas por JS -->
-              </tbody>
+              <tbody id="products-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
             </table>
           </div>
 
-          <!-- Vista Tarjetas para móviles -->
-          <div id="products-mobile-list" class="md:hidden divide-y divide-slate-100">
-            <!-- Tarjetas inyectadas por JS -->
-          </div>
+          <div id="products-mobile-list" class="md:hidden divide-y divide-slate-100"></div>
         </div>
       </div>
 
@@ -518,7 +503,88 @@
             </span>
             <h2 class="text-lg font-bold text-slate-900">Calculadora de Litros a Centímetros Cúbicos (cc)</h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-1">
-          <!-- Acción para sumar esta venta fraccionada a la lista principal o registrarla directo -->
+              Ingresá cuánto vale el litro del producto y cuánto dinero compró el cliente para calcular la medida exacta en <strong>cc</strong>.
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="liter-product-name" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                Nombre del producto <span class="text-slate-400 font-normal">(opcional, útil para guardar la venta)</span>
+              </label>
+              <input
+                id="liter-product-name"
+                type="text"
+                placeholder="Ej: Jabón líquido, Suavizante, Aceite..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-slate-50 focus:bg-white transition"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="price-per-liter" class="block text-xs font-semibold text-slate-600 mb-1.5">Precio por Litro ($)</label>
+                <input
+                  id="price-per-liter"
+                  type="number"
+                  step="any"
+                  min="0.01"
+                  oninput="calculateCC()"
+                  placeholder="Ej: 2500"
+                  class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-slate-50 focus:bg-white transition"
+                />
+              </div>
+
+              <div>
+                <label for="money-sold" class="block text-xs font-semibold text-slate-600 mb-1.5">Dinero vendido ($)</label>
+                <input
+                  id="money-sold"
+                  type="number"
+                  step="any"
+                  min="0.01"
+                  oninput="calculateCC()"
+                  placeholder="Ej: 1000"
+                  class="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-slate-50 focus:bg-white transition"
+                />
+              </div>
+            </div>
+
+            <!-- Botones rápidos de montos frecuentes -->
+            <div>
+              <span class="block text-xs font-semibold text-slate-500 mb-2">Montos rápidos:</span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="setQuickMoney(500)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-sky-50 hover:text-sky-700 border border-slate-200 transition cursor-pointer">$ 500</button>
+                <button type="button" onclick="setQuickMoney(1000)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-sky-50 hover:text-sky-700 border border-slate-200 transition cursor-pointer">$ 1.000</button>
+                <button type="button" onclick="setQuickMoney(1500)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-sky-50 hover:text-sky-700 border border-slate-200 transition cursor-pointer">$ 1.500</button>
+                <button type="button" onclick="setQuickMoney(2000)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-sky-50 hover:text-sky-700 border border-slate-200 transition cursor-pointer">$ 2.000</button>
+                <button type="button" onclick="setQuickMoney(3000)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-sky-50 hover:text-sky-700 border border-slate-200 transition cursor-pointer">$ 3.000</button>
+                <button type="button" onclick="setQuickMoney(5000)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-sky-50 hover:text-sky-700 border border-slate-200 transition cursor-pointer">$ 5.000</button>
+                <button type="button" onclick="clearLiterCalculator()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer ml-auto">Limpiar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel de Resultado en CC -->
+        <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl shadow-md p-6 flex flex-col justify-between">
+          <div class="space-y-4">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Cantidad a entregar al cliente</span>
+            <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-5 text-center">
+              <div class="flex items-baseline justify-center gap-2">
+                <span id="result-cc" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">0</span>
+                <span class="text-xl font-bold text-sky-400">cc</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-2">
+                Equivalente a <strong id="result-liters" class="text-slate-200">0,000 L</strong>
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between text-xs bg-slate-800/60 px-4 py-3 rounded-xl border border-slate-800">
+              <span class="text-slate-400">Valor cada 100 cc:</span>
+              <span id="result-per-100cc" class="font-bold text-emerald-400 text-sm">$ 0,00</span>
+            </div>
+          </div>
+
+          <!-- Acciones para guardar o sumar a la lista -->
           <div class="mt-6 pt-5 border-t border-slate-800 space-y-2.5">
             <button
               id="register-liter-sale-btn"
@@ -598,7 +664,6 @@
           </div>
 
           <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <!-- Filtro por fecha -->
             <div class="flex items-center gap-1.5">
               <input
                 id="sales-date-filter"
@@ -617,7 +682,6 @@
               </button>
             </div>
 
-            <!-- Buscador por producto o nota -->
             <div class="relative w-full sm:w-60">
               <input
                 id="sales-search-filter"
@@ -633,7 +697,6 @@
           </div>
         </div>
 
-        <!-- Estado vacío de ventas -->
         <div id="sales-empty-state" class="p-10 text-center">
           <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-3 border border-amber-200">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -646,10 +709,7 @@
           </p>
         </div>
 
-        <!-- Lista de tarjetas de ventas -->
-        <div id="sales-list-container" class="hidden divide-y divide-slate-200">
-          <!-- Tarjetas de ventas inyectadas por JS -->
-        </div>
+        <div id="sales-list-container" class="hidden divide-y divide-slate-200"></div>
       </div>
     </section>
 
@@ -657,7 +717,7 @@
 
   <!-- Pie de página -->
   <footer class="max-w-5xl w-full mx-auto px-4 py-5 text-center text-xs text-slate-400">
-    Herramienta personal de gestión • Los datos se guardan localmente en este navegador.
+    Herramienta personal de gestión • Productos guardados localmente y ventas respaldadas en Firebase.
   </footer>
 
   <script>
@@ -672,13 +732,11 @@
     window.salesList = window.salesList || [];
     let pendingDeleteSaleId = null;
 
-    // Formateador de moneda ARS / Español ($ 1.234,50)
     const currencyFormatter = new Intl.NumberFormat('es-AR', {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
 
-    // Formateador de cantidades (permite hasta 3 decimales si es fracción, o entero limpio)
     const qtyFormatter = new Intl.NumberFormat('es-AR', {
       minimumFractionDigits: 0,
       maximumFractionDigits: 3,
@@ -827,7 +885,6 @@
       }
 
       if (editingId) {
-        // Actualizar producto existente
         const idx = products.findIndex((p) => p.id === editingId);
         if (idx !== -1) {
           products[idx] = {
@@ -840,7 +897,6 @@
         }
         cancelEdit();
       } else {
-        // Nuevo producto
         products.unshift({
           id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
           name,
@@ -940,7 +996,6 @@
         ? products.filter((p) => p.name.toLowerCase().includes(searchQuery))
         : products;
 
-      // Actualizar resumen global (siempre sobre todos los productos cargados)
       let grandTotal = 0;
       let totalUnits = 0;
       products.forEach((p) => {
@@ -973,7 +1028,6 @@
         return;
       }
 
-      // Render Tabla Escritorio
       tbody.innerHTML = filtered
         .map((p) => {
           const subtotal = p.qty * p.price;
@@ -1012,7 +1066,6 @@
         })
         .join('');
 
-      // Render Tarjetas Móvil
       mobileList.innerHTML = filtered
         .map((p) => {
           const subtotal = p.qty * p.price;
@@ -1053,7 +1106,6 @@
         .join('');
     }
 
-    // Copiar resumen al portapapeles usando método compatible con iFrames
     function copySummaryToClipboard() {
       if (products.length === 0) {
         showToast('No hay productos para copiar', 'error');
@@ -1085,7 +1137,6 @@
       document.body.removeChild(textArea);
     }
 
-    // Importación de archivo CSV simple o exportado
     function handleCSVUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1100,7 +1151,6 @@
             return;
           }
 
-          // Detectar separador (coma o punto y coma)
           const delimiter = rawLines[0].includes(';') ? ';' : ',';
           const headers = rawLines[0].split(delimiter).map((h) => h.trim().toLowerCase().replace(/^"|"$/g, ''));
 
@@ -1109,7 +1159,6 @@
           let priceIdx = headers.findIndex((h) => h.includes('precio') || h.includes('price') || h.includes('valor') || h.includes('unit'));
 
           let startRow = 1;
-          // Si no hay encabezados reconocibles, asumimos orden: nombre, cantidad, precio
           if (nameIdx === -1 && qtyIdx === -1 && priceIdx === -1) {
             nameIdx = 0;
             qtyIdx = 1;
@@ -1125,7 +1174,6 @@
           for (let i = startRow; i < rawLines.length; i++) {
             const cols = rawLines[i].split(delimiter).map((c) => c.trim().replace(/^"|"$/g, ''));
             const name = cols[nameIdx] || '';
-            // Normalizar comas decimales a puntos
             const rawQty = (cols[qtyIdx] || '1').replace(',', '.');
             const rawPrice = (cols[priceIdx] || '0').replace('$', '').replace(',', '.').trim();
 
@@ -1168,7 +1216,6 @@
       const moneySoldInput = document.getElementById('money-sold').value;
       const productName = document.getElementById('liter-product-name').value;
 
-      // Guardar precio por litro y nombre para comodidad del usuario
       try {
         localStorage.setItem(
           LITER_STATE_KEY,
@@ -1245,8 +1292,6 @@
       const ccRounded = Math.round(liters * 1000);
       const baseName = customName || 'Producto suelto (Litro)';
       const itemName = `${baseName} (${ccRounded} cc)`;
-
-      // Guardamos cantidad en litros (con 4 decimales de precisión para que qty * price = moneySold exacto)
       const exactLiters = Number(liters.toFixed(4));
 
       products.unshift({
@@ -1261,7 +1306,6 @@
       showToast(`Agregado: ${itemName}`);
     }
 
-    // Guardar nombre del producto suelto al escribir
     document.getElementById('liter-product-name').addEventListener('input', calculateCC);
 
     // =========================================================================
@@ -1464,7 +1508,6 @@
     }
 
     function renderSales() {
-      // Ordenar en memoria de más reciente a más antigua
       const currentSales = Array.isArray(window.salesList) ? window.salesList : [];
       const sortedSales = [...currentSales].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
@@ -1593,7 +1636,6 @@
                 </div>
               </div>
 
-              <!-- Desglose de ítems -->
               <ul class="bg-slate-50 rounded-xl px-3.5 py-2 border border-slate-200/80 divide-y divide-slate-200/60">
                 ${itemsHtml}
               </ul>
@@ -1640,14 +1682,12 @@
         ctx.roundRect(0, 0, size, size, radius);
         ctx.fill();
 
-        // Borde sutil esmeralda
         ctx.strokeStyle = '#10b981';
         ctx.lineWidth = size * 0.03;
         ctx.beginPath();
         ctx.roundRect(size * 0.04, size * 0.04, size * 0.92, size * 0.92, radius * 0.85);
         ctx.stroke();
 
-        // Símbolo de calculadora / litro estilizado en el centro
         ctx.fillStyle = '#10b981';
         ctx.font = `800 ${Math.round(size * 0.28)}px Inter, sans-serif`;
         ctx.textAlign = 'center';
@@ -1730,7 +1770,6 @@
         return;
       }
 
-      // Service Worker inline mediante Blob con respaldo ante restricciones de sandbox/origen
       const swCode = `
         const CACHE_NAME = 'mi-negocio-pwa-v1';
         self.addEventListener('install', (event) => {
@@ -1968,7 +2007,7 @@
     let db = null;
     let auth = null;
     let currentUser = null;
-    const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'default-app-id';
+    const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'calculadoradenegocios';
 
     function setFirebaseStatus(state, message, uidText = '') {
       if (statusText) statusText.textContent = message;
@@ -1987,29 +2026,19 @@
 
     async function initFirebaseSales() {
       try {
-        if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) {
-          setFirebaseStatus(
-            'error',
-            'Configuración de Firebase no detectada en este entorno',
-            'Sin conexión a la nube'
-          );
-          return;
-        }
-
-       const firebaseConfig = {
-  apiKey: "AIzaSyDYWmLdJ_EoVqWYL9aOHY99rjCoMZN0A0o",
-  authDomain: "calculadoradenegocios.firebaseapp.com",
-  projectId: "calculadoradenegocios",
-  storageBucket: "calculadoradenegocios.firebasestorage.app",
-  messagingSenderId: "1066418667105",
-  appId: "1:1066418667105:web:da45785eba699ade18f420"
-  };
+        const firebaseConfig = {
+          apiKey: "AIzaSyDYWmLdJ_EoVqWYL9aOHY99rjCoMZN0A0o",
+          authDomain: "calculadoradenegocios.firebaseapp.com",
+          projectId: "calculadoradenegocios",
+          storageBucket: "calculadoradenegocios.firebasestorage.app",
+          messagingSenderId: "1066418667105",
+          appId: "1:1066418667105:web:da45785eba699ade18f420"
+        };
 
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        // Autenticación obligatoria antes de cualquier consulta
         if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
           await signInWithCustomToken(auth, window.__initial_auth_token);
         } else {
@@ -2025,7 +2054,6 @@
         const userId = currentUser.uid;
         setFirebaseStatus('connected', 'Sincronizado en tiempo real con Firebase', `ID: ${userId}`);
 
-        // Escucha en tiempo real de la colección privada de ventas del usuario
         const salesCollectionRef = collection(db, 'artifacts', appId, 'users', userId, 'sales');
         onSnapshot(
           salesCollectionRef,
@@ -2046,12 +2074,12 @@
           },
           (error) => {
             console.error('Error en onSnapshot de ventas:', error);
-            setFirebaseStatus('error', 'Error al sincronizar ventas con Firebase', `ID: ${userId}`);
+            setFirebaseStatus('error', 'Error al sincronizar ventas con Firebase (revisá las Rules)', `ID: ${userId}`);
           }
         );
       } catch (err) {
         console.error('Error inicializando Firebase:', err);
-        setFirebaseStatus('error', 'Error de conexión con Firebase Firestore', 'Desconectado');
+        setFirebaseStatus('error', 'Error de conexión con Firebase: ' + (err.message || 'verificá Authentication Anonymous'), 'Desconectado');
       }
     }
 

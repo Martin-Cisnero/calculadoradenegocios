@@ -32,46 +32,118 @@
 
   <!-- Barra superior -->
   <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
-          <!-- Icono Calculadora -->
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="4" y="2" width="16" height="20" rx="2" />
-            <line x1="8" y1="6" x2="16" y2="6" />
-            <line x1="8" y1="10" x2="8" y2="10.01" />
-            <line x1="12" y1="10" x2="12" y2="10.01" />
-            <line x1="16" y1="10" x2="16" y2="10.01" />
-            <line x1="8" y1="14" x2="8" y2="14.01" />
-            <line x1="12" y1="14" x2="12" y2="14.01" />
-            <line x1="16" y1="14" x2="16" y2="14.01" />
-            <line x1="8" y1="18" x2="12" y2="18" />
-            <line x1="16" y1="18" x2="16" y2="18.01" />
+    <div id="header-bar-container" class="max-w-5xl mx-auto px-4 py-4 relative">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+            <!-- Icono Calculadora -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="4" y="2" width="16" height="20" rx="2" />
+              <line x1="8" y1="6" x2="16" y2="6" />
+              <line x1="8" y1="10" x2="8" y2="10.01" />
+              <line x1="12" y1="10" x2="12" y2="10.01" />
+              <line x1="16" y1="10" x2="16" y2="10.01" />
+              <line x1="8" y1="14" x2="8" y2="14.01" />
+              <line x1="12" y1="14" x2="12" y2="14.01" />
+              <line x1="16" y1="14" x2="16" y2="14.01" />
+              <line x1="8" y1="18" x2="12" y2="18" />
+              <line x1="16" y1="18" x2="16" y2="18.01" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-xl font-bold tracking-tight leading-tight truncate">Panel de Cálculos del Negocio</h1>
+            <p class="text-xs text-slate-400 truncate">Control de productos, totales y venta fraccionada por litro</p>
+          </div>
+        </div>
+
+        <!-- Controles visibles directamente en escritorio (md y superiores) -->
+        <div class="hidden md:flex items-center gap-2.5 shrink-0">
+          <button
+            id="install-android-btn"
+            type="button"
+            onclick="handleAndroidInstallClick()"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 18h16" />
+            </svg>
+            <span id="install-android-btn-text">Instalar app</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openInstallGuideFromMenu()"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>¿Cómo instalar en Android?</span>
+          </button>
+
+          <div class="flex items-center gap-2 bg-slate-800/90 px-3 py-1.5 rounded-full border border-slate-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs text-slate-300 font-medium">Guardado automático activo</span>
+          </div>
+        </div>
+
+        <!-- Botón de menú hamburguesa solo en vista móvil (< md) -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          onclick="toggleMobileHeaderMenu(event)"
+          aria-expanded="false"
+          aria-controls="mobile-header-menu"
+          aria-label="Abrir menú de opciones"
+          class="md:hidden inline-flex items-center justify-center p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 border border-slate-700 transition shrink-0 cursor-pointer"
+        >
+          <svg id="mobile-menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Panel de Cálculos del Negocio</h1>
-          <p class="text-xs text-slate-400">Control de productos, totales y venta fraccionada por litro</p>
-        </div>
+          <svg id="mobile-menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
       </div>
 
-      <!-- Indicador de guardado automático -->
-      <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-        <button
-          id="install-android-btn"
-          type="button"
-          onclick="handleAndroidInstallClick()"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition cursor-pointer"
-        >
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 18h16" />
-          </svg>
-          <span id="install-android-btn-text">Instalar en Android</span>
-        </button>
+      <!-- Menú desplegable móvil (drawer compacto bajo el header) -->
+      <div
+        id="mobile-header-menu"
+        class="hidden md:hidden mt-3 pt-3 border-t border-slate-800 space-y-2.5 bg-slate-900/95 rounded-2xl"
+      >
+        <!-- Estado de guardado automático -->
+        <div class="flex items-center justify-between bg-slate-800/90 px-3.5 py-2.5 rounded-xl border border-slate-700">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span class="text-xs text-slate-200 font-medium">Guardado automático activo</span>
+          </div>
+          <span class="text-[11px] text-emerald-400 font-semibold">Local</span>
+        </div>
 
-        <div class="flex items-center gap-2 bg-slate-800/90 px-3 py-1.5 rounded-full border border-slate-700">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="text-xs text-slate-300 font-medium">Guardado automático activo</span>
+        <!-- Botones de instalación agrupados en móvil -->
+        <div class="grid grid-cols-1 gap-2">
+          <button
+            id="mobile-install-android-btn"
+            type="button"
+            onclick="handleAndroidInstallClick()"
+            class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 18h16" />
+            </svg>
+            <span id="mobile-install-android-btn-text">Instalar app</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openInstallGuideFromMenu()"
+            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>¿Cómo instalar en Android?</span>
+          </button>
         </div>
       </div>
     </div>
@@ -1285,20 +1357,75 @@
     }
 
     function updateInstallButtonState() {
-      const btn = document.getElementById('install-android-btn');
-      const btnText = document.getElementById('install-android-btn-text');
-      if (!btn || !btnText) return;
+      const targets = [
+        {
+          btn: document.getElementById('install-android-btn'),
+          text: document.getElementById('install-android-btn-text'),
+        },
+        {
+          btn: document.getElementById('mobile-install-android-btn'),
+          text: document.getElementById('mobile-install-android-btn-text'),
+        },
+      ];
 
-      if (isRunningStandalone()) {
-        btnText.textContent = 'App instalada';
-        btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400', 'text-slate-950');
-        btn.classList.add('bg-emerald-900/60', 'text-emerald-300', 'border', 'border-emerald-500/40');
-      } else if (deferredInstallPrompt) {
-        btnText.textContent = 'Instalar app ahora';
+      const standalone = isRunningStandalone();
+
+      targets.forEach(({ btn, text }) => {
+        if (!btn || !text) return;
+
+        if (standalone) {
+          text.textContent = 'App instalada';
+          btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400', 'text-slate-950');
+          btn.classList.add('bg-emerald-900/60', 'text-emerald-300', 'border', 'border-emerald-500/40');
+        } else if (deferredInstallPrompt) {
+          text.textContent = 'Instalar app ahora';
+          btn.classList.add('bg-emerald-500', 'hover:bg-emerald-400', 'text-slate-950');
+          btn.classList.remove('bg-emerald-900/60', 'text-emerald-300', 'border', 'border-emerald-500/40');
+        } else {
+          text.textContent = 'Instalar app';
+          btn.classList.add('bg-emerald-500', 'hover:bg-emerald-400', 'text-slate-950');
+          btn.classList.remove('bg-emerald-900/60', 'text-emerald-300', 'border', 'border-emerald-500/40');
+        }
+      });
+    }
+
+    function toggleMobileHeaderMenu(event, forceState) {
+      if (event) {
+        event.stopPropagation();
+      }
+      const menu = document.getElementById('mobile-header-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      const iconOpen = document.getElementById('mobile-menu-icon-open');
+      const iconClose = document.getElementById('mobile-menu-icon-close');
+      if (!menu || !btn) return;
+
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : menu.classList.contains('hidden');
+      if (shouldOpen) {
+        menu.classList.remove('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+        if (iconOpen) iconOpen.classList.add('hidden');
+        if (iconClose) iconClose.classList.remove('hidden');
       } else {
-        btnText.textContent = 'Instalar en Android';
+        menu.classList.add('hidden');
+        btn.setAttribute('aria-expanded', 'false');
+        if (iconOpen) iconOpen.classList.remove('hidden');
+        if (iconClose) iconClose.classList.add('hidden');
       }
     }
+
+    function openInstallGuideFromMenu() {
+      toggleMobileHeaderMenu(null, false);
+      toggleAndroidInstallGuide(true);
+    }
+
+    document.addEventListener('click', (event) => {
+      const menu = document.getElementById('mobile-header-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      if (!menu || menu.classList.contains('hidden')) return;
+      if (!menu.contains(event.target) && (!btn || !btn.contains(event.target))) {
+        toggleMobileHeaderMenu(null, false);
+      }
+    });
 
     function toggleAndroidInstallGuide(forceState) {
       const guide = document.getElementById('android-install-guide');
@@ -1322,6 +1449,7 @@
 
       const shouldShow = typeof forceState === 'boolean' ? forceState : guide.classList.contains('hidden');
       if (shouldShow) {
+        toggleMobileHeaderMenu(null, false);
         guide.classList.remove('hidden');
       } else {
         guide.classList.add('hidden');
@@ -1329,6 +1457,8 @@
     }
 
     async function handleAndroidInstallClick() {
+      toggleMobileHeaderMenu(null, false);
+
       if (isRunningStandalone()) {
         showToast('Ya estás usando la aplicación instalada en tu dispositivo');
         return;

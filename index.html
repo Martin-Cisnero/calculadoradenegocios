@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión y Cálculos - Mi Negocio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Barra superior -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+          <!-- Icono Calculadora -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="4" y="2" width="16" height="20" rx="2" />
+            <line x1="8" y1="6" x2="16" y2="6" />
+            <line x1="8" y1="10" x2="8" y2="10.01" />
+            <line x1="12" y1="10" x2="12" y2="10.01" />
+            <line x1="16" y1="10" x2="16" y2="10.01" />
+            <line x1="8" y1="14" x2="8" y2="14.01" />
+            <line x1="12" y1="14" x2="12" y2="14.01" />
+            <line x1="16" y1="14" x2="16" y2="14.01" />
+            <line x1="8" y1="18" x2="12" y2="18" />
+            <line x1="16" y1="18" x2="16" y2="18.01" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Panel de Cálculos del Negocio</h1>
+          <p class="text-xs text-slate-400">Control de productos, totales y venta fraccionada por litro</p>
+        </div>
+      </div>
+
+      <!-- Indicador de guardado automático -->
+      <div class="flex items-center gap-2 self-start sm:self-auto bg-slate-800/90 px-3 py-1.5 rounded-full border border-slate-700">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="text-xs text-slate-300 font-medium">Guardado automático activo</span>
+      </div>
+    </div>
+
+    <!-- Navegación por Pestañas -->
+    <div class="max-w-5xl mx-auto px-4">
+      <nav class="flex gap-2 border-t border-slate-800 pt-2" aria-label="Herramientas">
+        <button
+          id="tab-productos"
+          type="button"
+          onclick="switchTab('productos')"
+          class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-t-xl transition-colors bg-slate-100 text-slate-900"
+        >
+          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+          </svg>
+          <span>Productos y Totales</span>
+          <span id="badge-count" class="ml-1 px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-600 text-white">0</span>
+        </button>
+
+        <button
+          id="tab-litros"
+          type="button"
+          onclick="switchTab('litros')"
+          class="tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-t-xl transition-colors text-slate-300 hover:text-white hover:bg-slate-800/70"
+        >
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+          <span>Litros a CC</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Notificación flotante (Toast) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div id="toast-content" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-3 text-sm font-medium max-w-sm">
+      <span id="toast-icon" class="text-emerald-400">✓</span>
+      <span id="toast-message">Acción completada</span>
+    </div>
+  </div>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- =====================================================================
+         SECCIÓN 1: CALCULADOR DE PRODUCTOS Y TOTALES
+         ===================================================================== -->
+    <section id="section-productos" class="space-y-6">
+
+      <!-- Tarjeta de Resumen Destacado -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total General Calculado</span>
+            <div class="flex items-baseline gap-3 mt-1">
+              <p id="grand-total" class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">$ 0,00</p>
+            </div>
+            <p class="text-sm text-slate-500 mt-1">
+              <span id="total-rows" class="font-semibold text-slate-700">0</span> productos cargados
+              <span class="mx-1.5 text-slate-300">•</span>
+              <span id="total-units" class="font-semibold text-slate-700">0</span> unidades en total
+            </p>
+          </div>
+
+          <!-- Botones de acción rápida sobre la lista -->
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="csv-input" class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span>Importar CSV</span>
+              <input id="csv-input" type="file" accept=".csv,text/csv" class="hidden" onchange="handleCSVUpload(event)" />
+            </label>
+
+            <button
+              type="button"
+              onclick="copySummaryToClipboard()"
+              class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              <span>Copiar resumen</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="requestClearAll()"
+              class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              <span>Limpiar lista</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Barra de confirmación inline para vaciar lista (sin usar alert/confirm) -->
+        <div id="clear-confirm-bar" class="hidden mt-4 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-rose-50/80 p-3.5 rounded-xl border border-rose-200">
+          <p class="text-sm text-rose-800 font-medium">¿Seguro que querés borrar todos los productos de la lista?</p>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="cancelClearAll()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50">
+              Cancelar
+            </button>
+            <button type="button" onclick="confirmClearAll()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700">
+              Sí, vaciar todo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formulario de Carga / Edición de Producto -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="form-title" class="text-base font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span>Agregar producto</span>
+          </h2>
+          <button
+            id="cancel-edit-btn"
+            type="button"
+            onclick="cancelEdit()"
+            class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800 underline"
+          >
+            Cancelar edición
+          </button>
+        </div>
+
+        <form id="product-form" onsubmit="handleProductSubmit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-4 items-end">
+          <!-- Nombre -->
+          <div class="sm:col-span-5">
+            <label for="prod-name" class="block text-xs font-semibold text-slate-600 mb-1.5">Nombre del producto</label>
+            <input
+              id="prod-name"
+              type="text"
+              required
+              placeholder="Ej: Detergente concentrado, Lavandina..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50 focus:bg-white transition"
+            />
+          </div>
+
+          <!-- Cantidad -->
+          <div class="sm:col-span-3">
+            <label for="prod-qty" class="block text-xs font-semibold text-slate-600 mb-1.5">Cantidad</label>
+            <input
+              id="prod-qty"
+              type="number"
+              step="any"
+              min="0.001"
+              required
+              placeholder="Ej: 2 o 0.5"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50 focus:bg-white transition"
+            />
+          </div>
+
+          <!-- Precio Unitario -->
+          <div class="sm:col-span-2">
+            <label for="prod-price" class="block text-xs font-semibold text-slate-600 mb-1.5">Precio unitario ($)</label>
+            <input
+              id="prod-price"
+              type="number"
+              step="any"
+              min="0"
+              required
+              placeholder="0.00"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 bg-slate-50 focus:bg-white transition"
+            />
+          </div>
+
+          <!-- Botón Submit -->
+          <div class="sm:col-span-2">
+            <button
+              id="submit-btn"
+              type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span id="submit-btn-text">Agregar</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Vista previa rápida del subtotal mientras escribe -->
+        <div id="live-form-preview" class="hidden mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+          <span>Subtotal estimado de esta carga:</span>
+          <span id="live-form-subtotal" class="font-bold text-emerald-700 text-sm">$ 0,00</span>
+        </div>
+      </div>
+
+      <!-- Tabla / Lista de Productos Cargados -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50/60">
+          <h3 class="text-sm font-bold text-slate-800">Detalle de productos cargados</h3>
+          <div class="relative w-full sm:w-64">
+            <input
+              id="search-filter"
+              type="text"
+              oninput="renderProducts()"
+              placeholder="Buscar en la lista..."
+              class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Estado vacío -->
+        <div id="empty-state" class="p-10 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-700">Todavía no cargaste ningún producto</p>
+          <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
+            Completá el formulario de arriba para ir sumando productos o importá un archivo CSV con columnas <code class="bg-slate-100 px-1 py-0.5 rounded">nombre, cantidad, precio</code>.
+          </p>
+        </div>
+
+        <!-- Tabla responsiva (Escritorio) y Tarjetas (Móvil) -->
+        <div id="products-container" class="hidden">
+          <!-- Vista Tabla para pantallas medianas/grandes -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 px-5">Producto</th>
+                  <th class="py-3 px-4 text-right">Cantidad</th>
+                  <th class="py-3 px-4 text-right">Precio Unitario</th>
+                  <th class="py-3 px-4 text-right">Subtotal</th>
+                  <th class="py-3 px-5 text-center w-28">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="products-table-body" class="divide-y divide-slate-100 text-sm">
+                <!-- Filas inyectadas por JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Vista Tarjetas para móviles -->
+          <div id="products-mobile-list" class="md:hidden divide-y divide-slate-100">
+            <!-- Tarjetas inyectadas por JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Ayuda breve sobre formato CSV de Zobaze -->
+      <div class="bg-slate-200/60 rounded-xl p-4 text-xs text-slate-600 flex items-start gap-3">
+        <svg class="w-4 h-4 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p>
+          <strong>Tip para CSV:</strong> Si exportás inventario desde Zobaze o Excel en formato <code class="bg-white px-1.5 py-0.5 rounded border border-slate-300">.csv</code>, la app detecta automáticamente columnas como <em>Nombre / Product</em>, <em>Cantidad / Stock / Qty</em> y <em>Precio / Price</em>.
+        </p>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SECCIÓN 2: CALCULADORA DE VENTA POR LITRO A CC
+         ===================================================================== -->
+    <section id="section-litros" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Panel de Entrada de Datos -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 mb-2">
+              Venta Fraccionada / Sueltos
+            </span>
+            <h2 class="text-lg font-bold text-slate-900">Calculadora de Litros a Centímetros Cúbicos (cc)</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">
+              Ingresá el precio por litro y cuánto dinero quiere gastar el cliente para saber exactamente cuántos <strong>cc</strong> entregar.
+            </p>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Nombre opcional del producto suelto -->
+            <div>
+              <label for="liter-product-name" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                Producto <span class="text-slate-400 font-normal">(opcional, útil si luego lo agregás a la lista)</span>
+              </label>
+              <input
+                id="liter-product-name"
+                type="text"
+                placeholder="Ej: Jabón líquido, Suavizante, Cloro..."
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-slate-50 focus:bg-white transition"
+              />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Precio por Litro -->
+              <div>
+                <label for="price-per-liter" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                  Precio por Litro ($ / L)
+                </label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-2.5 text-slate-400 font-semibold text-sm">$</span>
+                  <input
+                    id="price-per-liter"
+                    type="number"
+                    step="any"
+                    min="0"
+                    oninput="calculateCC()"
+                    placeholder="Ej: 1800"
+                    class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-slate-50 focus:bg-white transition"
+                  />
+                </div>
+              </div>
+
+              <!-- Monto de dinero vendido -->
+              <div>
+                <label for="money-sold" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                  Dinero vendido ($)
+                </label>
+                <div class="relative">
+                  <span class="absolute left-3.5 top-2.5 text-slate-400 font-semibold text-sm">$</span>
+                  <input
+                    id="money-sold"
+                    type="number"
+                    step="any"
+                    min="0"
+                    oninput="calculateCC()"
+                    placeholder="Ej: 500"
+                    class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 bg-slate-50 focus:bg-white transition"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Botones rápidos de montos frecuentes -->
+            <div>
+              <span class="block text-xs font-medium text-slate-500 mb-2">Montos rápidos:</span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="setQuickMoney(500)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">$ 500</button>
+                <button type="button" onclick="setQuickMoney(1000)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">$ 1.000</button>
+                <button type="button" onclick="setQuickMoney(1500)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">$ 1.500</button>
+                <button type="button" onclick="setQuickMoney(2000)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">$ 2.000</button>
+                <button type="button" onclick="setQuickMoney(5000)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">$ 5.000</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botón limpiar campos -->
+          <div class="pt-2 border-t border-slate-100 flex justify-end">
+            <button
+              type="button"
+              onclick="clearLiterCalculator()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Limpiar calculadora</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel de Resultado Destacado -->
+        <div class="lg:col-span-5 bg-slate-900 text-white rounded-2xl shadow-md p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Cantidad a entregar al cliente</span>
+
+            <div class="mt-4 bg-slate-800/80 border border-slate-700 rounded-2xl p-5 text-center">
+              <div class="flex items-baseline justify-center gap-2">
+                <span id="result-cc" class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">0</span>
+                <span class="text-xl font-bold text-sky-400">cc</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">(centímetros cúbicos / mililitros)</p>
+            </div>
+
+            <!-- Equivalente en Litros y Fórmula -->
+            <div class="mt-4 grid grid-cols-2 gap-3">
+              <div class="bg-slate-800/50 border border-slate-800 rounded-xl p-3.5">
+                <span class="block text-xs text-slate-400">Equivalente en Litros</span>
+                <span id="result-liters" class="text-lg font-bold text-emerald-400 mt-0.5 block">0,000 L</span>
+              </div>
+              <div class="bg-slate-800/50 border border-slate-800 rounded-xl p-3.5">
+                <span class="block text-xs text-slate-400">Valor por cada 100 cc</span>
+                <span id="result-per-100cc" class="text-lg font-bold text-slate-200 mt-0.5 block">$ 0,00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acción para sumar esta venta fraccionada a la lista principal -->
+          <div class="mt-6 pt-5 border-t border-slate-800 space-y-3">
+            <button
+              id="add-liter-to-list-btn"
+              type="button"
+              onclick="addLiterSaleToProducts()"
+              disabled
+              class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Agregar esta venta a Productos y Totales</span>
+            </button>
+            <p class="text-[11px] text-slate-400 text-center">
+              Se cargará con la fracción en litros y el precio por litro para que el subtotal coincida con el monto vendido.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Pie de página -->
+  <footer class="max-w-5xl w-full mx-auto px-4 py-5 text-center text-xs text-slate-400">
+    Herramienta personal de gestión • Los datos se guardan localmente en este navegador.
+  </footer>
+
+  <script>
+    // =========================================================================
+    // ESTADO Y PERSISTENCIA (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'mi_negocio_productos_v1';
+    const LITER_STATE_KEY = 'mi_negocio_litros_v1';
+
+    let products = [];
+    let editingId = null;
+
+    // Formateador de moneda ARS / Español ($ 1.234,50)
+    const currencyFormatter = new Intl.NumberFormat('es-AR', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+    // Formateador de cantidades (permite hasta 3 decimales si es fracción, o entero limpio)
+    const qtyFormatter = new Intl.NumberFormat('es-AR', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 3,
+    });
+
+    function formatCurrency(value) {
+      const num = Number(value) || 0;
+      return '$ ' + currencyFormatter.format(num);
+    }
+
+    function formatQty(value) {
+      const num = Number(value) || 0;
+      return qtyFormatter.format(num);
+    }
+
+    function loadFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            products = parsed;
+          }
+        }
+
+        const savedLiter = localStorage.getItem(LITER_STATE_KEY);
+        if (savedLiter) {
+          const literData = JSON.parse(savedLiter);
+          if (literData.pricePerLiter) {
+            document.getElementById('price-per-liter').value = literData.pricePerLiter;
+          }
+          if (literData.productName) {
+            document.getElementById('liter-product-name').value = literData.productName;
+          }
+        }
+      } catch (err) {
+        console.error('Error al leer localStorage:', err);
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      } catch (err) {
+        console.error('Error al guardar en localStorage:', err);
+      }
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN POR PESTAÑAS
+    // =========================================================================
+    function switchTab(tabName) {
+      const secProductos = document.getElementById('section-productos');
+      const secLitros = document.getElementById('section-litros');
+      const btnProductos = document.getElementById('tab-productos');
+      const btnLitros = document.getElementById('tab-litros');
+
+      if (tabName === 'productos') {
+        secProductos.classList.remove('hidden');
+        secLitros.classList.add('hidden');
+
+        btnProductos.className = 'tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-t-xl transition-colors bg-slate-100 text-slate-900';
+        btnLitros.className = 'tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-t-xl transition-colors text-slate-300 hover:text-white hover:bg-slate-800/70';
+      } else {
+        secProductos.classList.add('hidden');
+        secLitros.classList.remove('hidden');
+
+        btnLitros.className = 'tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-t-xl transition-colors bg-slate-100 text-slate-900';
+        btnProductos.className = 'tab-btn flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold rounded-t-xl transition-colors text-slate-300 hover:text-white hover:bg-slate-800/70';
+        calculateCC();
+      }
+    }
+
+    // =========================================================================
+    // NOTIFICACIONES (TOAST)
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      const toastIcon = document.getElementById('toast-icon');
+
+      toastMsg.textContent = message;
+      toastIcon.textContent = type === 'error' ? '!' : '✓';
+      toastIcon.className = type === 'error' ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold';
+
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // SECCIÓN 1: GESTIÓN DE PRODUCTOS Y TOTALES
+    // =========================================================================
+    function updateLiveFormPreview() {
+      const qty = parseFloat(document.getElementById('prod-qty').value);
+      const price = parseFloat(document.getElementById('prod-price').value);
+      const previewBox = document.getElementById('live-form-preview');
+      const previewVal = document.getElementById('live-form-subtotal');
+
+      if (!isNaN(qty) && qty > 0 && !isNaN(price) && price >= 0) {
+        previewBox.classList.remove('hidden');
+        previewVal.textContent = formatCurrency(qty * price);
+      } else {
+        previewBox.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('prod-qty').addEventListener('input', updateLiveFormPreview);
+    document.getElementById('prod-price').addEventListener('input', updateLiveFormPreview);
+
+    function handleProductSubmit(event) {
+      event.preventDefault();
+
+      const nameInput = document.getElementById('prod-name');
+      const qtyInput = document.getElementById('prod-qty');
+      const priceInput = document.getElementById('prod-price');
+
+      const name = nameInput.value.trim();
+      const qty = parseFloat(qtyInput.value);
+      const price = parseFloat(priceInput.value);
+
+      if (!name || isNaN(qty) || qty <= 0 || isNaN(price) || price < 0) {
+        showToast('Revisá los datos ingresados del producto.', 'error');
+        return;
+      }
+
+      if (editingId) {
+        // Actualizar producto existente
+        const idx = products.findIndex((p) => p.id === editingId);
+        if (idx !== -1) {
+          products[idx] = {
+            ...products[idx],
+            name,
+            qty,
+            price,
+          };
+          showToast('Producto actualizado');
+        }
+        cancelEdit();
+      } else {
+        // Nuevo producto
+        products.unshift({
+          id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+          name,
+          qty,
+          price,
+        });
+        showToast('Producto agregado');
+      }
+
+      saveToStorage();
+      renderProducts();
+
+      nameInput.value = '';
+      qtyInput.value = '';
+      priceInput.value = '';
+      updateLiveFormPreview();
+      nameInput.focus();
+    }
+
+    function startEditProduct(id) {
+      const product = products.find((p) => p.id === id);
+      if (!product) return;
+
+      editingId = id;
+      document.getElementById('prod-name').value = product.name;
+      document.getElementById('prod-qty').value = product.qty;
+      document.getElementById('prod-price').value = product.price;
+
+      document.getElementById('form-title').innerHTML = `
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+        <span>Editando producto</span>
+      `;
+      document.getElementById('submit-btn-text').textContent = 'Guardar';
+      document.getElementById('submit-btn').classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+      document.getElementById('submit-btn').classList.add('bg-amber-600', 'hover:bg-amber-700');
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+      updateLiveFormPreview();
+      document.getElementById('prod-name').focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      document.getElementById('product-form').reset();
+      document.getElementById('form-title').innerHTML = `
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        <span>Agregar producto</span>
+      `;
+      document.getElementById('submit-btn-text').textContent = 'Agregar';
+      document.getElementById('submit-btn').classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+      document.getElementById('submit-btn').classList.remove('bg-amber-600', 'hover:bg-amber-700');
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+      updateLiveFormPreview();
+    }
+
+    function deleteProduct(id) {
+      if (editingId === id) {
+        cancelEdit();
+      }
+      products = products.filter((p) => p.id !== id);
+      saveToStorage();
+      renderProducts();
+      showToast('Producto eliminado');
+    }
+
+    function requestClearAll() {
+      if (products.length === 0) {
+        showToast('La lista ya está vacía', 'error');
+        return;
+      }
+      document.getElementById('clear-confirm-bar').classList.remove('hidden');
+    }
+
+    function cancelClearAll() {
+      document.getElementById('clear-confirm-bar').classList.add('hidden');
+    }
+
+    function confirmClearAll() {
+      products = [];
+      cancelEdit();
+      cancelClearAll();
+      saveToStorage();
+      renderProducts();
+      showToast('Lista vaciada por completo');
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function renderProducts() {
+      const searchQuery = document.getElementById('search-filter').value.trim().toLowerCase();
+      const filtered = searchQuery
+        ? products.filter((p) => p.name.toLowerCase().includes(searchQuery))
+        : products;
+
+      // Actualizar resumen global (siempre sobre todos los productos cargados)
+      let grandTotal = 0;
+      let totalUnits = 0;
+      products.forEach((p) => {
+        grandTotal += p.qty * p.price;
+        totalUnits += p.qty;
+      });
+
+      document.getElementById('grand-total').textContent = formatCurrency(grandTotal);
+      document.getElementById('total-rows').textContent = products.length;
+      document.getElementById('total-units').textContent = formatQty(totalUnits);
+      document.getElementById('badge-count').textContent = products.length;
+
+      const emptyState = document.getElementById('empty-state');
+      const container = document.getElementById('products-container');
+      const tbody = document.getElementById('products-table-body');
+      const mobileList = document.getElementById('products-mobile-list');
+
+      if (products.length === 0) {
+        emptyState.classList.remove('hidden');
+        container.classList.add('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.classList.remove('hidden');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-sm text-slate-500">No se encontraron productos que coincidan con "${escapeHTML(searchQuery)}".</td></tr>`;
+        mobileList.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">No se encontraron coincidencias.</div>`;
+        return;
+      }
+
+      // Render Tabla Escritorio
+      tbody.innerHTML = filtered
+        .map((p) => {
+          const subtotal = p.qty * p.price;
+          return `
+            <tr class="hover:bg-slate-50/90 transition">
+              <td class="py-3.5 px-5 font-medium text-slate-900">${escapeHTML(p.name)}</td>
+              <td class="py-3.5 px-4 text-right text-slate-700 font-medium">${formatQty(p.qty)}</td>
+              <td class="py-3.5 px-4 text-right text-slate-600">${formatCurrency(p.price)}</td>
+              <td class="py-3.5 px-4 text-right font-bold text-slate-900">${formatCurrency(subtotal)}</td>
+              <td class="py-3.5 px-5 text-center">
+                <div class="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    onclick="startEditProduct('${p.id}')"
+                    title="Editar"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="deleteProduct('${p.id}')"
+                    title="Eliminar"
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      // Render Tarjetas Móvil
+      mobileList.innerHTML = filtered
+        .map((p) => {
+          const subtotal = p.qty * p.price;
+          return `
+            <div class="p-4 flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold text-slate-900 text-sm truncate">${escapeHTML(p.name)}</p>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  ${formatQty(p.qty)} × ${formatCurrency(p.price)}
+                </p>
+                <p class="text-sm font-bold text-emerald-700 mt-1">${formatCurrency(subtotal)}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onclick="startEditProduct('${p.id}')"
+                  aria-label="Editar"
+                  class="p-2.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-600"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onclick="deleteProduct('${p.id}')"
+                  aria-label="Eliminar"
+                  class="p-2.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-600"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // Copiar resumen al portapapeles usando método compatible con iFrames
+    function copySummaryToClipboard() {
+      if (products.length === 0) {
+        showToast('No hay productos para copiar', 'error');
+        return;
+      }
+
+      let grandTotal = 0;
+      const lines = ['RESUMEN DE PRODUCTOS', '------------------------------'];
+      products.forEach((p) => {
+        const sub = p.qty * p.price;
+        grandTotal += sub;
+        lines.push(`• ${p.name}: ${formatQty(p.qty)} x ${formatCurrency(p.price)} = ${formatCurrency(sub)}`);
+      });
+      lines.push('------------------------------');
+      lines.push(`TOTAL GENERAL: ${formatCurrency(grandTotal)}`);
+
+      const textArea = document.createElement('textarea');
+      textArea.value = lines.join('\n');
+      textArea.style.position = 'fixed';
+      textArea.style.left = '-9999px';
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Resumen copiado al portapapeles');
+      } catch (err) {
+        showToast('No se pudo copiar el resumen', 'error');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // Importación de archivo CSV simple o exportado
+    function handleCSVUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const text = e.target.result;
+          const rawLines = text.split(/\r?\n/).filter((line) => line.trim() !== '');
+          if (rawLines.length === 0) {
+            showToast('El archivo CSV está vacío', 'error');
+            return;
+          }
+
+          // Detectar separador (coma o punto y coma)
+          const delimiter = rawLines[0].includes(';') ? ';' : ',';
+          const headers = rawLines[0].split(delimiter).map((h) => h.trim().toLowerCase().replace(/^"|"$/g, ''));
+
+          let nameIdx = headers.findIndex((h) => h.includes('nombre') || h.includes('product') || h.includes('item') || h.includes('descripcion'));
+          let qtyIdx = headers.findIndex((h) => h.includes('cant') || h.includes('qty') || h.includes('stock') || h.includes('unid'));
+          let priceIdx = headers.findIndex((h) => h.includes('precio') || h.includes('price') || h.includes('valor') || h.includes('unit'));
+
+          let startRow = 1;
+          // Si no hay encabezados reconocibles, asumimos orden: nombre, cantidad, precio
+          if (nameIdx === -1 && qtyIdx === -1 && priceIdx === -1) {
+            nameIdx = 0;
+            qtyIdx = 1;
+            priceIdx = 2;
+            startRow = 0;
+          } else {
+            if (nameIdx === -1) nameIdx = 0;
+            if (qtyIdx === -1) qtyIdx = 1;
+            if (priceIdx === -1) priceIdx = 2;
+          }
+
+          let importedCount = 0;
+          for (let i = startRow; i < rawLines.length; i++) {
+            const cols = rawLines[i].split(delimiter).map((c) => c.trim().replace(/^"|"$/g, ''));
+            const name = cols[nameIdx] || '';
+            // Normalizar comas decimales a puntos
+            const rawQty = (cols[qtyIdx] || '1').replace(',', '.');
+            const rawPrice = (cols[priceIdx] || '0').replace('$', '').replace(',', '.').trim();
+
+            const qty = parseFloat(rawQty);
+            const price = parseFloat(rawPrice);
+
+            if (name && !isNaN(qty) && qty > 0 && !isNaN(price) && price >= 0) {
+              products.unshift({
+                id: Date.now().toString() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+                name,
+                qty,
+                price,
+              });
+              importedCount++;
+            }
+          }
+
+          if (importedCount > 0) {
+            saveToStorage();
+            renderProducts();
+            showToast(`Se importaron ${importedCount} productos`);
+          } else {
+            showToast('No se encontraron filas válidas en el CSV', 'error');
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('Error al procesar el archivo CSV', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // SECCIÓN 2: CALCULADORA DE LITROS A CC
+    // =========================================================================
+    function calculateCC() {
+      const pricePerLiterInput = document.getElementById('price-per-liter').value;
+      const moneySoldInput = document.getElementById('money-sold').value;
+      const productName = document.getElementById('liter-product-name').value;
+
+      // Guardar precio por litro y nombre para comodidad del usuario
+      try {
+        localStorage.setItem(
+          LITER_STATE_KEY,
+          JSON.stringify({
+            pricePerLiter: pricePerLiterInput,
+            productName: productName,
+          })
+        );
+      } catch (e) {}
+
+      const pricePerLiter = parseFloat(pricePerLiterInput);
+      const moneySold = parseFloat(moneySoldInput);
+
+      const resCCEl = document.getElementById('result-cc');
+      const resLitersEl = document.getElementById('result-liters');
+      const resPer100El = document.getElementById('result-per-100cc');
+      const addBtn = document.getElementById('add-liter-to-list-btn');
+
+      if (!isNaN(pricePerLiter) && pricePerLiter > 0) {
+        resPer100El.textContent = formatCurrency(pricePerLiter / 10);
+      } else {
+        resPer100El.textContent = '$ 0,00';
+      }
+
+      if (!isNaN(pricePerLiter) && pricePerLiter > 0 && !isNaN(moneySold) && moneySold > 0) {
+        const liters = moneySold / pricePerLiter;
+        const cc = liters * 1000;
+
+        resCCEl.textContent = new Intl.NumberFormat('es-AR', {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 1,
+        }).format(cc);
+
+        resLitersEl.textContent =
+          new Intl.NumberFormat('es-AR', {
+            minimumFractionDigits: 3,
+            maximumFractionDigits: 3,
+          }).format(liters) + ' L';
+
+        addBtn.disabled = false;
+      } else {
+        resCCEl.textContent = '0';
+        resLitersEl.textContent = '0,000 L';
+        addBtn.disabled = true;
+      }
+    }
+
+    function setQuickMoney(amount) {
+      document.getElementById('money-sold').value = amount;
+      calculateCC();
+    }
+
+    function clearLiterCalculator() {
+      document.getElementById('money-sold').value = '';
+      document.getElementById('price-per-liter').value = '';
+      document.getElementById('liter-product-name').value = '';
+      calculateCC();
+      document.getElementById('price-per-liter').focus();
+    }
+
+    function addLiterSaleToProducts() {
+      const pricePerLiter = parseFloat(document.getElementById('price-per-liter').value);
+      const moneySold = parseFloat(document.getElementById('money-sold').value);
+      const customName = document.getElementById('liter-product-name').value.trim();
+
+      if (isNaN(pricePerLiter) || pricePerLiter <= 0 || isNaN(moneySold) || moneySold <= 0) {
+        return;
+      }
+
+      const liters = moneySold / pricePerLiter;
+      const ccRounded = Math.round(liters * 1000);
+      const baseName = customName || 'Producto suelto (Litro)';
+      const itemName = `${baseName} (${ccRounded} cc)`;
+
+      // Guardamos cantidad en litros (con 4 decimales de precisión para que qty * price = moneySold exacto)
+      const exactLiters = Number(liters.toFixed(4));
+
+      products.unshift({
+        id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+        name: itemName,
+        qty: exactLiters,
+        price: pricePerLiter,
+      });
+
+      saveToStorage();
+      renderProducts();
+      showToast(`Agregado: ${itemName}`);
+    }
+
+    // Guardar nombre del producto suelto al escribir
+    document.getElementById('liter-product-name').addEventListener('input', calculateCC);
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      renderProducts();
+      calculateCC();
+    });
+  </script>
+</body>
+</html>
